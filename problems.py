@@ -21,7 +21,7 @@ class Game:
             print(f"Move {self.problem.ticks}:")
             print(self.problem.state)
 
-      print(f"Game Over! Food eaten: {self.problem.score}")
+      print(f"Game Over! {self.problem.getResult()}")
       if self.verbose:
          self.problem.showState(1500)
       return self.problem.score
@@ -105,6 +105,81 @@ class Snake:
       cv2.imshow('Snake', screen)
       cv2.waitKey(ms)
 
+   def getResult(self):
+      return f"Food eaten: {self.score}"
+
+
+class GridWorld:
+   def __init__(self, size=4):
+      self.size = size
+      self.ticks = 0
+      self.score = None
+
+      start = (0, 0)
+      empty = [(r, c) for r in range(size) for c in range(size)
+               if (r, c) != start]
+      star = empty[np.random.randint(len(empty))]
+      self.state = (star, start)
+
+   def getLegalMoves(self, state=None):
+      if state is None:
+         state = self.state
+      agent = state[1]
+      moves = []
+      for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+         newAgent = (agent[0] + dr, agent[1] + dc)
+
+         if not (0 <= newAgent[0] < self.size and 0 <= newAgent[1] < self.size):
+            continue
+
+         moves.append((dr, dc))
+      return moves
+
+   def getSuccessor(self, move, state):
+      star, agent = state[0], state[1]
+      newAgent = (agent[0] + move[0], agent[1] + move[1])
+      return (star, newAgent)
+
+   def doMove(self,move):
+      self.state = self.getSuccessor(move, self.state)
+      self.ticks += 1
+
+      if self.state[0] == self.state[1]:
+         self.score = self.ticks
+
+   def isTerminal(self, state=None):
+      if state is None:
+         state = self.state
+
+      return (state[0] == state[1] or
+              self.ticks >= 2 * self.size * self.size)
+
+   def showState(self, ms = 1000,state=None):
+      if state is None:
+         state = self.state
+
+      screen = np.zeros((self.size * 50, self.size * 50, 3), dtype=np.uint8)
+
+      if state[0] is not None:
+         r, c = state[0]
+         cv2.rectangle(screen, (c * 50 + 1, r * 50 + 1),
+                       (c * 50 + 48, r * 50 + 48), (0, 255, 255), -1)
+
+      for r, c in state[1:]:
+         color = (0, 255, 0) if state[0] == state[1] else (255, 0, 0)
+         cv2.rectangle(screen, (c * 50 + 1, r * 50 + 1),
+                       (c * 50 + 48, r * 50 + 48), color, -1)
+
+      cv2.imshow('GridWorld', screen)
+      cv2.waitKey(ms)
+
+   def getResult(self):
+      if self.score is not None:
+         return f"Star found in {self.score} steps"
+      return f"Star not found after {self.ticks} steps"
+
 
 game = Game(Snake(), RandomAgent())
+game.playGame()
+game = Game(GridWorld(4), RandomAgent())
 game.playGame()
