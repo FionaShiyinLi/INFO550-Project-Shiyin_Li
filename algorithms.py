@@ -54,11 +54,23 @@ class QLearningAgent:
 
 
   def getFutureQ(self, problem, nextState, done):
-    pass
+    if done:
+        return 0.0
+
+    moves = problem.getLegalMoves()
+
+    return max(self.getQ(problem, nextState, move)
+                 for move in moves)
 
   def update(self, problem, state, move,
              reward, nextState, done):
-    pass
+    future = self.getFutureQ(problem, nextState, done)
+
+    oldQ = self.getQ(problem, state, move)
+
+    target = reward + self.gamma * future
+
+    self.Q[(state, move)] = oldQ + self.alpha * (target - oldQ)
 
 if __name__ == "__main__":
   from problems import GridWorld
@@ -66,11 +78,21 @@ if __name__ == "__main__":
   agent = QLearningAgent()
   game = GridWorld(4)
 
+  game.state = ((0, 1), (0, 0))
+
   state = agent.getState(game)
+  move = (0, 1)
 
-  print("Legal moves:", game.getLegalMoves())
+  print("Old Q:", agent.getQ(game, state, move))
 
-  agent.Q[(state, (1, 0))] = 2.0
-  agent.Q[(state, (0, 1))] = 5.0
+  game.doMove(move)
 
-  print("Best move:", agent.getMove(game))
+  reward = -1
+  nextState = agent.getState(game)
+  done = game.isTerminal()
+
+  agent.update(game, state, move, reward, nextState, done)
+
+  print("Done:", done)
+  print("New Q:", agent.getQ(game, state, move))
+  print("Q-table:", agent.Q)
