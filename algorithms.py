@@ -37,7 +37,21 @@ class QLearningAgent:
     return self.Q.get((state, move), 0.0)
 
   def getMove(self, problem):
-    pass
+    moves = problem.getLegalMoves()
+    state = self.getState(problem)
+
+    bestValue = None
+    bestMove = None
+
+    for move in moves:
+      value = self.getQ(problem, state, move)
+
+      if bestValue is None or value > bestValue:
+        bestValue = value
+        bestMove = move
+
+    return bestMove
+
 
   def getFutureQ(self, problem, nextState, done):
     pass
@@ -47,22 +61,16 @@ class QLearningAgent:
     pass
 
 if __name__ == "__main__":
-    from problems import GridWorld, Snake
+  from problems import GridWorld
 
-    agent = QLearningAgent()
-    game = GridWorld(4)
+  agent = QLearningAgent()
+  game = GridWorld(4)
 
-    state = agent.getState(game)
-    move = (1, 0)
+  state = agent.getState(game)
 
-    print("State:", state)
-    print("Initial Q:", agent.getQ(game, state, move))
+  print("Legal moves:", game.getLegalMoves())
 
-    agent.Q[(state, move)] = 5.0
+  agent.Q[(state, (1, 0))] = 2.0
+  agent.Q[(state, (0, 1))] = 5.0
 
-    print("Updated Q:", agent.getQ(game, state, move))
-    print("Unknown Q:", agent.getQ(game, state, (0, 1)))
-    print("Q-table:", agent.Q)
-
-    snake = Snake(3)
-    print("Snake state:", agent.getState(snake))
+  print("Best move:", agent.getMove(game))
