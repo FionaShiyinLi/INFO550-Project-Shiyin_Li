@@ -17,10 +17,28 @@ def runEpisode(agent, problem):
     nextState = agent.getState(problem)
     done = problem.isTerminal()
 
-    agent.update(problem, state, move,
-                 reward, nextState, done)
+    if agent.training:
+      agent.update(problem, state, move,
+                   reward, nextState, done)
 
   return problem.score
+
+def testAgent(agent, size, tests=100):
+
+  agent.setTraining(False)
+
+  results = []
+
+  for i in range(tests):
+    game = prb.GridWorld(size)
+    outcome = runEpisode(agent, game)
+
+    results.append(outcome)
+
+  agent.setTraining(True)
+
+  return results
+
 
 compsToRun = [0]
 
@@ -30,12 +48,13 @@ if __name__ == "__main__":
 
         agent = alg.QLearningAgent()
 
-        for i in range(3):
+        # Training
+        for i in range(100):
+          runEpisode(agent, prb.GridWorld(4))
 
-            game = prb.GridWorld(4)
-            outcome = runEpisode(agent, game)
+        # Testing
+        results = testAgent(agent, 4, tests=10)
 
-            print("Episode:", i + 1)
-            print("Outcome:", outcome)
-            print("Q-table size:", len(agent.Q))
+        print("Test results:", results)
+
   
