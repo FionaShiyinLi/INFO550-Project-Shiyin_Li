@@ -28,10 +28,13 @@ class QLearningAgent:
     self.training = training
 
   def getState(self, problem):
-    pass
+    if hasattr(problem, "stepsWithoutFood"):
+      return (problem.state, problem.stepsWithoutFood)
+
+    return (problem.state, problem.ticks)
 
   def getQ(self, problem, state, move):
-    pass
+    return self.Q.get((state, move), 0.0)
 
   def getMove(self, problem):
     pass
@@ -43,10 +46,23 @@ class QLearningAgent:
              reward, nextState, done):
     pass
 
-agent = QLearningAgent()
-print(agent)
-print(agent.alpha)
-print(agent.gamma)
-print(agent.epsilon)
-print(agent.Q)
-print(agent.training)
+if __name__ == "__main__":
+    from problems import GridWorld, Snake
+
+    agent = QLearningAgent()
+    game = GridWorld(4)
+
+    state = agent.getState(game)
+    move = (1, 0)
+
+    print("State:", state)
+    print("Initial Q:", agent.getQ(game, state, move))
+
+    agent.Q[(state, move)] = 5.0
+
+    print("Updated Q:", agent.getQ(game, state, move))
+    print("Unknown Q:", agent.getQ(game, state, (0, 1)))
+    print("Q-table:", agent.Q)
+
+    snake = Snake(3)
+    print("Snake state:", agent.getState(snake))
