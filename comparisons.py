@@ -27,17 +27,25 @@ def testAgent(agent, size, tests=100):
 
   agent.setTraining(False)
 
-  results = []
+  found = 0
+  totalSteps = 0
 
   for i in range(tests):
     game = prb.GridWorld(size)
     outcome = runEpisode(agent, game)
 
-    results.append(outcome)
+    if outcome is None:
+        totalSteps += 2 * size * size
+    else:
+        found += 1
+        totalSteps += outcome
 
   agent.setTraining(True)
 
-  return results
+  successRate = 100 * found / tests
+  avgSteps = totalSteps / tests
+
+  return successRate, avgSteps
 
 
 compsToRun = [0]
@@ -48,13 +56,12 @@ if __name__ == "__main__":
 
         agent = alg.QLearningAgent()
 
-        # Training
         for i in range(100):
-          runEpisode(agent, prb.GridWorld(4))
+            runEpisode(agent, prb.GridWorld(4))
 
-        # Testing
-        results = testAgent(agent, 4, tests=10)
+        success, steps = testAgent(agent, 4)
 
-        print("Test results:", results)
+        print("Success rate:", success, "%")
+        print("Average steps:", steps)
 
   
