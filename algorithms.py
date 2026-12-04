@@ -109,11 +109,27 @@ class ApproxQLearningAgent(QLearningAgent):
 
 
   def getQ(self, problem, state, move):
-    pass
+      features = self.getFeatures(problem, state, move)
+
+      value = 0.0
+
+      for i in range(len(self.weights)):
+          value += self.weights[i] * features[i]
+
+      return value
 
   def update(self, problem, state, move,
                reward, nextState, done):
-    pass
+      future = self.getFutureQ(problem, nextState, done)
+
+      target = reward + self.gamma * future
+
+      error = target - self.getQ(problem, state, move)
+
+      features = self.getFeatures(problem, state, move)
+
+      for i in range(len(self.weights)):
+          self.weights[i] += self.alpha * error * features[i]
 
 
 if __name__ == "__main__":
@@ -122,8 +138,21 @@ if __name__ == "__main__":
     agent = ApproxQLearningAgent()
     game = GridWorld(4)
 
-    game.state = ((0, 2), (0, 0))
-    state = agent.getState(game)
+    game.state = ((0, 1), (0, 0))
 
-    print("Right:", agent.getFeatures(game, state, (0, 1)))
-    print("Down:", agent.getFeatures(game, state, (1, 0)))
+    state = agent.getState(game)
+    move = (0, 1)
+
+    print("Features:", agent.getFeatures(game, state, move))
+    print("Old weights:", agent.weights)
+
+    game.doMove(move)
+
+    reward = -1
+    nextState = agent.getState(game)
+    done = game.isTerminal()
+
+    agent.update(game, state, move, reward, nextState, done)
+
+    print("New weights:", agent.weights)
+    print("New Q:", agent.getQ(game, state, move))
