@@ -70,5 +70,21 @@ if __name__ == "__main__":
                 print("Average steps:", steps)
                 print("----------------")
 
+    if 1 in compsToRun:
 
+        agent = alg.ApproxQLearningAgent()
+
+        checkpoints = [100, 500, 1000]
+
+        for episode in range(1, 1001):
+
+            runEpisode(agent, prb.GridWorld(4))
+
+            if episode in checkpoints:
+                success, steps = testAgent(agent, 4)
+
+                print("Episodes:", episode)
+                print("Weights:", agent.weights)
+                print("Success rate:", success)
+                print("Average steps:", steps)
   
