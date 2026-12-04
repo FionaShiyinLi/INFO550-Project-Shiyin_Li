@@ -72,27 +72,30 @@ class QLearningAgent:
 
     self.Q[(state, move)] = oldQ + self.alpha * (target - oldQ)
 
+class ApproxQLearningAgent(QLearningAgent):
+  def __init__(self, alpha=0.02, gamma=0.95, epsilon=0.1):
+    super().__init__(alpha, gamma, epsilon)
+    self.weights = [0.0, 0.0, 0.0]
+
+  def __str__(self):
+    return "Approximate Q-Learning"
+
+  def getFeatures(self, problem, state, move):
+    pass
+
+  def getQ(self, problem, state, move):
+    pass
+
+  def update(self, problem, state, move,
+               reward, nextState, done):
+    pass
+
+
 if __name__ == "__main__":
-  from problems import GridWorld
+  agent = ApproxQLearningAgent()
 
-  agent = QLearningAgent()
-  game = GridWorld(4)
-
-  game.state = ((0, 1), (0, 0))
-
-  state = agent.getState(game)
-  move = (0, 1)
-
-  print("Old Q:", agent.getQ(game, state, move))
-
-  game.doMove(move)
-
-  reward = -1
-  nextState = agent.getState(game)
-  done = game.isTerminal()
-
-  agent.update(game, state, move, reward, nextState, done)
-
-  print("Done:", done)
-  print("New Q:", agent.getQ(game, state, move))
-  print("Q-table:", agent.Q)
+  print(agent)
+  print(agent.alpha)
+  print(agent.gamma)
+  print(agent.weights)
+  print(agent.training)
