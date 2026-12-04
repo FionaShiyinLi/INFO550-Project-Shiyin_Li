@@ -56,12 +56,19 @@ if __name__ == "__main__":
 
         agent = alg.QLearningAgent()
 
-        for i in range(100):
+        checkpoints = [100, 500, 1000]
+
+        for episode in range(1, 1001):
+
             runEpisode(agent, prb.GridWorld(4))
 
-        success, steps = testAgent(agent, 4)
+            if episode in checkpoints:
+                success, steps = testAgent(agent, 4)
 
-        print("Success rate:", success, "%")
-        print("Average steps:", steps)
+                print("Episodes:", episode)
+                print("Success rate:", success)
+                print("Average steps:", steps)
+                print("----------------")
+
 
   
