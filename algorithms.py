@@ -81,7 +81,32 @@ class ApproxQLearningAgent(QLearningAgent):
     return "Approximate Q-Learning"
 
   def getFeatures(self, problem, state, move):
-    pass
+      board, steps = state
+
+      goal = board[0]
+      position = board[1]
+
+      newPosition = (
+          position[0] + move[0],
+          position[1] + move[1]
+      )
+
+      oldDistance = (
+              abs(position[0] - goal[0])
+              + abs(position[1] - goal[1])
+      )
+
+      newDistance = (
+              abs(newPosition[0] - goal[0])
+              + abs(newPosition[1] - goal[1])
+      )
+
+      return [
+          1.0,
+          oldDistance - newDistance,
+          newDistance / (2 * (problem.size - 1))
+      ]
+
 
   def getQ(self, problem, state, move):
     pass
@@ -92,10 +117,13 @@ class ApproxQLearningAgent(QLearningAgent):
 
 
 if __name__ == "__main__":
-  agent = ApproxQLearningAgent()
+    from problems import GridWorld
 
-  print(agent)
-  print(agent.alpha)
-  print(agent.gamma)
-  print(agent.weights)
-  print(agent.training)
+    agent = ApproxQLearningAgent()
+    game = GridWorld(4)
+
+    game.state = ((0, 2), (0, 0))
+    state = agent.getState(game)
+
+    print("Right:", agent.getFeatures(game, state, (0, 1)))
+    print("Down:", agent.getFeatures(game, state, (1, 0)))
