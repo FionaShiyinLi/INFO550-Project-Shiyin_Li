@@ -132,27 +132,56 @@ class ApproxQLearningAgent(QLearningAgent):
           self.weights[i] += self.alpha * error * features[i]
 
 
+
+class BayesianQLearningAgent(QLearningAgent):
+    def __init__(self, gamma=0.95, prior_mean=0.0,
+                 prior_var=10.0, observation_var=1.0):
+
+        super().__init__(gamma=gamma, epsilon=0.0)
+
+        self.prior_mean = prior_mean
+        self.prior_var = prior_var
+        self.observation_var = observation_var
+
+        self.posterior = {}
+
+    def __str__(self):
+        return "Bayesian Q-Learning (approximate)"
+
+    def getPosterior(self, state, move):
+        return self.posterior.get(
+            (state, move),
+            (self.prior_mean, self.prior_var)
+        )
+
+    def getQ(self, problem, state, move):
+        mean, variance = self.getPosterior(state, move)
+
+        return mean
+
+    def update(self, problem, state, move,
+               reward, nextState, done):
+        pass
+
+
+
 if __name__ == "__main__":
     from problems import GridWorld
 
-    agent = ApproxQLearningAgent()
+    agent = BayesianQLearningAgent()
     game = GridWorld(4)
-
-    game.state = ((0, 1), (0, 0))
 
     state = agent.getState(game)
     move = (0, 1)
 
-    print("Features:", agent.getFeatures(game, state, move))
-    print("Old weights:", agent.weights)
+    print("Prior:", agent.getPosterior(state, move))
+    print("Initial Q:", agent.getQ(game, state, move))
 
-    game.doMove(move)
+    # Manually assign a posterior
+    agent.posterior[(state, move)] = (5.0, 0.5)
 
-    reward = -1
-    nextState = agent.getState(game)
-    done = game.isTerminal()
+    print("Posterior:", agent.getPosterior(state, move))
+    print("Updated Q:", agent.getQ(game, state, move))
 
-    agent.update(game, state, move, reward, nextState, done)
-
-    print("New weights:", agent.weights)
-    print("New Q:", agent.getQ(game, state, move))
+    print("Unknown action:",
+          agent.getPosterior(state, (1, 0)))
