@@ -48,43 +48,39 @@ def testAgent(agent, size, tests=100):
   return successRate, avgSteps
 
 
-compsToRun = [0]
+compsToRun = [0, 1, 2, 3]
 
 if __name__ == "__main__":
 
-    if 0 in compsToRun:
+    checkpoints = [100, 500, 1000]
 
-        agent = alg.QLearningAgent()
+    agents = [
+        (0, "Q-Learning", alg.QLearningAgent()),
 
-        checkpoints = [100, 500, 1000]
+        (1, "Approximate Q-Learning",
+            alg.ApproxQLearningAgent()),
 
-        for episode in range(1, 1001):
+        (2, "Bayesian (weak prior)",
+            alg.BayesianQLearningAgent(prior_var=100)),
 
-            runEpisode(agent, prb.GridWorld(4))
+        (3, "Bayesian (informative prior)",
+            alg.BayesianQLearningAgent(prior_var=1))
+    ]
 
-            if episode in checkpoints:
-                success, steps = testAgent(agent, 4)
+    for compID, agentName, agent in agents:
 
-                print("Episodes:", episode)
-                print("Success rate:", success)
-                print("Average steps:", steps)
-                print("----------------")
+        if compID in compsToRun:
 
-    if 1 in compsToRun:
+            for episode in range(1, max(checkpoints) + 1):
 
-        agent = alg.ApproxQLearningAgent()
+                runEpisode(agent, prb.GridWorld(4))
 
-        checkpoints = [100, 500, 1000]
+                if episode in checkpoints:
 
-        for episode in range(1, 1001):
+                    success, steps = testAgent(agent, 4)
 
-            runEpisode(agent, prb.GridWorld(4))
-
-            if episode in checkpoints:
-                success, steps = testAgent(agent, 4)
-
-                print("Episodes:", episode)
-                print("Weights:", agent.weights)
-                print("Success rate:", success)
-                print("Average steps:", steps)
-  
+                    print(agentName)
+                    print("Episodes:", episode)
+                    print("Success rate:", success)
+                    print("Average steps:", steps)
+              
