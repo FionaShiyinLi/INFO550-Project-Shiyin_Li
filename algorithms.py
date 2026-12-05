@@ -174,6 +174,23 @@ class BayesianQLearningAgent(QLearningAgent):
 
         self.posterior[(state, move)] = (newMean, newVar)
 
+    def getMove(self, problem):
+        moves = problem.getLegalMoves()
+        state = self.getState(problem)
+
+        bestValue = None
+        bestMove = None
+
+        for move in moves:
+            mean, variance = self.getPosterior(state, move)
+
+            value = random.gauss(mean, variance ** 0.5)
+
+            if bestValue is None or value > bestValue:
+                bestValue = value
+                bestMove = move
+
+        return bestMove
 
 
 if __name__ == "__main__":
@@ -185,23 +202,15 @@ if __name__ == "__main__":
     game.state = ((0, 1), (0, 0))
 
     state = agent.getState(game)
-    move = (0, 1)
 
-    print("Prior:", agent.getPosterior(state, move))
+    agent.posterior[(state, (0, 1))] = (5.0, 0.25)
 
-    game.doMove(move)
+    agent.posterior[(state, (1, 0))] = (4.0, 9.0)
 
-    reward = -1
-    nextState = agent.getState(game)
-    done = game.isTerminal()
+    counts = {(0, 1): 0, (1, 0): 0}
 
-    agent.update(game, state, move,
-                 reward, nextState, done)
+    for i in range(1000):
+        move = agent.getMove(game)
+        counts[move] += 1
 
-    print("Posterior:", agent.getPosterior(state, move))
-
-    for i in range(5):
-        agent.update(game, state, move,
-                     reward, nextState, done)
-
-        print(agent.getPosterior(state, move))
+    print(counts)
