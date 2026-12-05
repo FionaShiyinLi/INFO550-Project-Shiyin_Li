@@ -27,7 +27,8 @@ class Game:
       return self.problem.score
               
 class Snake:
-   def __init__(self):
+   def __init__(self, size=3):
+      self.size = size
       self.state = ((0, 0), (1, 1), (1, 0))
       self.ticks = 0
       self.score = 0
