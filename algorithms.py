@@ -175,6 +175,10 @@ class BayesianQLearningAgent(QLearningAgent):
         self.posterior[(state, move)] = (newMean, newVar)
 
     def getMove(self, problem):
+
+        if not self.training:
+            return super().getMove(problem)
+
         moves = problem.getLegalMoves()
         state = self.getState(problem)
 
@@ -214,3 +218,8 @@ if __name__ == "__main__":
         counts[move] += 1
 
     print(counts)
+
+    agent.setTraining(False)
+
+    for i in range(10):
+        print(agent.getMove(game))
