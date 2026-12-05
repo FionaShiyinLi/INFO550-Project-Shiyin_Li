@@ -161,27 +161,47 @@ class BayesianQLearningAgent(QLearningAgent):
 
     def update(self, problem, state, move,
                reward, nextState, done):
-        pass
+
+        future = self.getFutureQ(problem, nextState, done)
+        target = reward + self.gamma * future
+
+        mean, variance = self.getPosterior(state, move)
+        noise = self.observation_var
+
+        newMean = (noise * mean + variance * target) / (variance + noise)
+
+        newVar = (variance * noise) / (variance + noise)
+
+        self.posterior[(state, move)] = (newMean, newVar)
 
 
 
 if __name__ == "__main__":
     from problems import GridWorld
 
-    agent = BayesianQLearningAgent()
+    agent = BayesianQLearningAgent(prior_var=1.0)
     game = GridWorld(4)
+
+    game.state = ((0, 1), (0, 0))
 
     state = agent.getState(game)
     move = (0, 1)
 
     print("Prior:", agent.getPosterior(state, move))
-    print("Initial Q:", agent.getQ(game, state, move))
 
-    # Manually assign a posterior
-    agent.posterior[(state, move)] = (5.0, 0.5)
+    game.doMove(move)
+
+    reward = -1
+    nextState = agent.getState(game)
+    done = game.isTerminal()
+
+    agent.update(game, state, move,
+                 reward, nextState, done)
 
     print("Posterior:", agent.getPosterior(state, move))
-    print("Updated Q:", agent.getQ(game, state, move))
 
-    print("Unknown action:",
-          agent.getPosterior(state, (1, 0)))
+    for i in range(5):
+        agent.update(game, state, move,
+                     reward, nextState, done)
+
+        print(agent.getPosterior(state, move))
