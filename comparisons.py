@@ -73,21 +73,26 @@ if __name__ == "__main__":
     np.random.seed(1)
 
     checkpoints = [100, 500, 1000]
+    checkEvery = 50
 
     games = [
         ("GridWorld", prb.GridWorld, 4),
         ("GridWorld", prb.GridWorld, 8),
-        ("Snake", prb.Snake, 3)
+        ("Snake", prb.Snake, 3),
+        ("Snake", prb.Snake, 4)
     ]
 
     for gameName, gameClass, size in games:
 
         agents = [
             (0, "Q-Learning", alg.QLearningAgent()),
+
             (1, "Approximate Q-Learning",
              alg.ApproxQLearningAgent()),
+
             (2, "Bayesian (weak prior)",
              alg.BayesianQLearningAgent(prior_var=100)),
+
             (3, "Bayesian (informative prior)",
              alg.BayesianQLearningAgent(prior_var=1))
         ]
@@ -96,22 +101,40 @@ if __name__ == "__main__":
 
             if compID in compsToRun:
 
+                firstReached = None
+
                 for episode in range(1, max(checkpoints) + 1):
 
                     runEpisode(agent, gameClass(size))
 
-                    if episode in checkpoints:
+                    if episode % checkEvery == 0 or episode in checkpoints:
 
                         food, success, steps = testAgent(
                             agent, gameClass, size
                         )
 
-                        print(gameName, size, "x", size)
-                        print(agentName)
-                        print("Episodes:", episode)
+                        # Learning efficiency
+                        if firstReached is None:
 
-                        if gameClass == prb.Snake:
-                            print("Average food:", food)
-                        else:
-                            print("Success rate:", success)
-                            print("Average steps:", steps)
+                            if gameClass == prb.Snake:
+                                if food >= 0.5 * (size * size - 2):
+                                    firstReached = episode
+
+                            else:
+                                if success >= 90:
+                                    firstReached = episode
+
+                        # Checkpoint results
+                        if episode in checkpoints:
+
+                            print(gameName, size, "x", size)
+                            print(agentName)
+                            print("Episodes:", episode)
+
+                            if gameClass == prb.Snake:
+                                print("Average food:", food)
+                            else:
+                                print("Success rate:", success)
+                                print("Average steps:", steps)
+
+                print("First reached target:", firstReached)
