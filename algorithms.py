@@ -97,6 +97,8 @@ class ApproxQLearningAgent(QLearningAgent):
           position[1] + move[1]
       )
 
+      size = problem.size
+
       oldDistance = (
               abs(position[0] - goal[0])
               + abs(position[1] - goal[1])
@@ -107,10 +109,17 @@ class ApproxQLearningAgent(QLearningAgent):
               + abs(newPosition[1] - goal[1])
       )
 
+      snakeLength = 0
+
+      if len(board) > 2:
+          snakeLength = len(board) - 1
+
       return [
           1.0,
           oldDistance - newDistance,
-          newDistance / (2 * (problem.size - 1))
+          newDistance / (2 * (size - 1)),
+          steps / (2 * size * size),
+          snakeLength / (size * size)
       ]
 
 
@@ -204,20 +213,27 @@ class BayesianQLearningAgent(QLearningAgent):
 
 
 if __name__ == "__main__":
-    from problems import GridWorld
+    from problems import GridWorld, Snake
 
-    agent = BayesianQLearningAgent(prior_var=1.0)
+    agent = ApproxQLearningAgent()
+
+    # GridWorld
     game = GridWorld(4)
+    game.state = ((0, 2), (0, 0))
+    game.ticks = 4
 
     state = agent.getState(game)
 
-    agent.Q[(state, (0, 1))] = 5.0
-    agent.Q[(state, (1, 0))] = 1.0
+    print("GridWorld features:",
+          agent.getFeatures(game, state, (0, 1)))
 
-    counts = {(0, 1): 0, (1, 0): 0}
+    # Snake
+    game = Snake(4)
+    game.stepsWithoutFood = 4
 
-    for i in range(1000):
-        move = agent.getMove(game)
-        counts[move] += 1
+    state = agent.getState(game)
 
-    print(counts)
+    print("Snake features:",
+          agent.getFeatures(game, state, (-1, 0)))
+
+    print("Weights:", agent.weights)
