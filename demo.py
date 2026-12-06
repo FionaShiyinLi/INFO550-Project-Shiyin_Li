@@ -1,5 +1,6 @@
 import problems as prb
 import algorithms as alg
+from comparisons import runEpisode
 
 '''
 This file will contain the code needed to run a demonstration of your project. 
@@ -14,5 +15,12 @@ algorithm and one player uses another. If your problem is snake, you might show 
 (whichever comes first).
 '''
 
-demoGame = prb.Game(prb.TicTacToe(),alg.RandomAgent(),alg.RandomAgent())
-demoGame.playGame()
+if __name__ == "__main__":
+
+    agent = alg.QLearningAgent()
+
+    for episode in range(1000):
+        runEpisode(agent, prb.GridWorld(4))
+
+    print("Training completed.")
+    print("Number of learned Q-values:", len(agent.Q))
