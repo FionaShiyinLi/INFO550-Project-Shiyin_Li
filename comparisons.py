@@ -6,7 +6,7 @@ import problems as prb
 import algorithms as alg
 import random
 import numpy as np
-
+import csv
 
 def runEpisode(agent, problem):
   while not problem.isTerminal():
@@ -64,6 +64,11 @@ def testAgent(agent, gameClass, size, tests=100):
 
       return None, successRate, avgSteps
 
+def saveCSV(filename, header, rows):
+    with open(filename, "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(header)
+        writer.writerows(rows)
 
 compsToRun = [0, 1, 2, 3]
 
@@ -81,6 +86,10 @@ if __name__ == "__main__":
         ("Snake", prb.Snake, 3),
         ("Snake", prb.Snake, 4)
     ]
+
+    results = []
+    efficiency = []
+    transfer = []
 
     for gameName, gameClass, size in games:
 
@@ -124,8 +133,13 @@ if __name__ == "__main__":
                                 if success >= 90:
                                     firstReached = episode
 
-                        # Checkpoint results
+
                         if episode in checkpoints:
+
+                            results.append([
+                                gameName, size, agentName,
+                                episode, food, success, steps
+                            ])
 
                             print(gameName, size, "x", size)
                             print(agentName)
@@ -137,4 +151,53 @@ if __name__ == "__main__":
                                 print("Success rate:", success)
                                 print("Average steps:", steps)
 
+                            # Transfer learning
+                            if gameClass == prb.GridWorld and size == 4:
+                                _, transferSuccess, transferSteps = testAgent(
+                                    agent, prb.GridWorld, 8
+                                )
+
+                                transfer.append([
+                                    agentName, episode, 4, 8,
+                                    transferSuccess, transferSteps
+                                ])
+
+                                print("Transfer success rate:",
+                                      transferSuccess)
+
+                                print("Transfer average steps:",
+                                      transferSteps)
+
+                            print("----------------")
+
+                efficiency.append([
+                    gameName, size, agentName, firstReached
+                ])
+
                 print("First reached target:", firstReached)
+
+
+        saveCSV(
+            "results.csv",
+            ["game", "size", "algorithm", "episodes",
+             "average_food", "success_rate_percent",
+             "average_capped_steps"],
+            results
+        )
+
+
+        saveCSV(
+            "learning_efficiency.csv",
+            ["game", "size", "algorithm",
+             "first_reached_episode"],
+            efficiency
+        )
+
+
+        saveCSV(
+            "transfer_results.csv",
+            ["algorithm", "episodes", "train_size",
+             "test_size", "success_rate_percent",
+             "average_capped_steps"],
+            transfer
+        )
