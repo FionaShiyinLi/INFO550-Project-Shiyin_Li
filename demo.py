@@ -1,6 +1,8 @@
 import problems as prb
 import algorithms as alg
 from comparisons import runEpisode
+import random
+import numpy as np
 
 '''
 This file will contain the code needed to run a demonstration of your project. 
@@ -16,7 +18,9 @@ algorithm and one player uses another. If your problem is snake, you might show 
 '''
 
 if __name__ == "__main__":
-
+    
+    random.seed(1)
+    np.random.seed(1)
     games = [
         ("GridWorld", prb.GridWorld, 4),
         ("Snake", prb.Snake, 3)
