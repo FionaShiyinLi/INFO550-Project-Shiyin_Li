@@ -1,6 +1,6 @@
-## Project Template: AI Algorithm Comparison
+## Project Template: AI Reinforcement Learning Algorithm Comparison
 
-This repository serves as the template for your course project. Below is an explanation of the structure of the project and the purpose of each file. Your project must retain this basic structure. As you progress, you should add details about your specific project to this readme (e.g., Replace "This file will contain the implementations of the AI algorithms/agents used in your project" with "This file contains the implementations of the X, Y, and Z algorithms..."). 
+This repository compares three reinforcement learning algorithms: Q-learning, Approximate Q-learning, and approximate Bayesian Q-learning. 
 
 ---
 
@@ -8,16 +8,15 @@ This repository serves as the template for your course project. Below is an expl
 The repository includes the following files:
 
 ### 1. `algorithms.py`  
-This file will contain the implementations of the AI algorithms/agents used in your project.  
-- Ensure your code is well-documented with comments explaining each algorithm.
+This file will implements Q-learning, Approximate Q-learning, and approximate Bayesian Q-learning.
 
 ### 2. `comparisons.py`  
-This file will contain the code for performing comparisons between your selected algorithms.  
+This file trains and evaluates the agents, compares their performance, and saves the results to CSV files.  
 - The file should be able to perform **all comparisons** described in your report when executed.  
 - **Recommended Feature:** Include a setting to run a subset of comparisons for testing purposes.  
 
 ### 3. `demo.py`  
-This file will provide a brief demonstration of your project.
+This file provides visual demonstrations of the trained agents in GridWorld and Snake.
 
 #### Submission Requirements:
 - **Progress Report:** Demonstrate *random agents* attempting to solve each problem.  
@@ -27,7 +26,7 @@ This file will provide a brief demonstration of your project.
 Keep the demonstrations concise but meaningful to highlight key behaviors. Some agent types (e.g., random agents) may struggle or fail to solve a problem. Some problems may take a long time to complete (e.g., a full game of chess). In such cases, you should cut off the demonstration after a representative sample of the agent's behavior and problem mechanics has been shown. 
 
 ### 4. `problems.py`  
-This file will contain the implementation of the problems you are solving with your AI algorithms.  
+This file defines the rules, state representations, and visualization of GridWorld and Snake.  
 - Ensure that the problems are clearly defined and modular, so the algorithms can be easily tested on each.  
 - For the **progress report**, this file should be fully implemented and require no major edits afterward.
 
