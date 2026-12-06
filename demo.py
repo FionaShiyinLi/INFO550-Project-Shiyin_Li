@@ -17,22 +17,30 @@ algorithm and one player uses another. If your problem is snake, you might show 
 
 if __name__ == "__main__":
 
-    agents = [
-        alg.QLearningAgent(),
-        alg.ApproxQLearningAgent(),
-        alg.BayesianQLearningAgent(prior_var=100),
-        alg.BayesianQLearningAgent(prior_var=1)
+    games = [
+        (prb.GridWorld, 4),
+        (prb.Snake, 3)
     ]
 
-    for agent in agents:
-        print("Training:", agent)
+    for gameClass, size in games:
 
-        for episode in range(1000):
-            runEpisode(agent, prb.GridWorld(4))
+        agents = [
+            alg.QLearningAgent(),
+            alg.ApproxQLearningAgent(),
+            alg.BayesianQLearningAgent(prior_var=100),
+            alg.BayesianQLearningAgent(prior_var=1)
+        ]
 
-        print("Training completed.")
+        for agent in agents:
 
-        agent.setTraining(False)
+            print("Training:", agent)
 
-        game = prb.Game(prb.GridWorld(4), agent)
-        game.playGame()
+            for episode in range(1000):
+                runEpisode(agent, gameClass(size))
+
+            agent.setTraining(False)
+
+            print("Demonstrating:", agent)
+
+            game = prb.Game(gameClass(size), agent)
+            game.playGame()
