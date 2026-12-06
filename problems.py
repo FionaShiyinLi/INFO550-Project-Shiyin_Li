@@ -186,7 +186,7 @@ class GridWorld:
       return f"Star not found after {self.ticks} steps"
 
 if __name__ == "__main__":
-game = Game(Snake(), RandomAgent())
-game.playGame()
-game = Game(GridWorld(4), RandomAgent())
-game.playGame()
+   game = Game(Snake(), RandomAgent())
+   game.playGame()
+   game = Game(GridWorld(4), RandomAgent())
+   game.playGame()
