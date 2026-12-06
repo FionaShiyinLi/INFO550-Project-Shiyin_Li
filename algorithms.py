@@ -38,19 +38,25 @@ class QLearningAgent:
 
   def getMove(self, problem):
     moves = problem.getLegalMoves()
-    state = self.getState(problem)
 
+    if self.training and random.random() < self.epsilon:
+        return random.choice(moves)
+
+    state = self.getState(problem)
     bestValue = None
-    bestMove = None
+    bestMoves = []
 
     for move in moves:
-      value = self.getQ(problem, state, move)
+        value = self.getQ(problem, state, move)
 
-      if bestValue is None or value > bestValue:
-        bestValue = value
-        bestMove = move
+        if bestValue is None or value > bestValue:
+            bestValue = value
+            bestMoves = [move]
 
-    return bestMove
+        elif value == bestValue:
+            bestMoves.append(move)
+
+    return random.choice(bestMoves)
 
 
   def getFutureQ(self, problem, nextState, done):
@@ -203,13 +209,10 @@ if __name__ == "__main__":
     agent = BayesianQLearningAgent(prior_var=1.0)
     game = GridWorld(4)
 
-    game.state = ((0, 1), (0, 0))
-
     state = agent.getState(game)
 
-    agent.posterior[(state, (0, 1))] = (5.0, 0.25)
-
-    agent.posterior[(state, (1, 0))] = (4.0, 9.0)
+    agent.Q[(state, (0, 1))] = 5.0
+    agent.Q[(state, (1, 0))] = 1.0
 
     counts = {(0, 1): 0, (1, 0): 0}
 
@@ -218,8 +221,3 @@ if __name__ == "__main__":
         counts[move] += 1
 
     print(counts)
-
-    agent.setTraining(False)
-
-    for i in range(10):
-        print(agent.getMove(game))
