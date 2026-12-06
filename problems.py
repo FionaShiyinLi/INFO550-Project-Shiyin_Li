@@ -42,7 +42,8 @@ class Snake:
       for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
          newHead = (head[0] + dr, head[1] + dc)
 
-         if not (0 <= newHead[0] < 3 and 0 <= newHead[1] < 3):
+         if not (0 <= newHead[0] < self.size
+                 and 0 <= newHead[1] < self.size):
             continue
 
          if len(state) > 2 and newHead == state[2]:
@@ -59,7 +60,9 @@ class Snake:
 
       if newHead == food:
          snake = (newHead,) + state[1:]
-         empty = [(r, c) for r in range(3) for c in range(3)
+         empty = [(r, c)
+                  for r in range(self.size)
+                  for c in range(self.size)
                   if (r, c) not in snake]
          newFood = empty[np.random.randint(len(empty))] if empty else None
       else:
@@ -90,7 +93,10 @@ class Snake:
       if state is None:
          state = self.state
 
-      screen = np.zeros((150, 150, 3), dtype=np.uint8)
+      screen = np.zeros(
+         (self.size * 50, self.size * 50, 3),
+         dtype=np.uint8
+      )
 
       # Snake: red
       for r, c in state[1:]:
@@ -179,7 +185,7 @@ class GridWorld:
          return f"Star found in {self.score} steps"
       return f"Star not found after {self.ticks} steps"
 
-
+if __name__ == "__main__":
 game = Game(Snake(), RandomAgent())
 game.playGame()
 game = Game(GridWorld(4), RandomAgent())

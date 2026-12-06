@@ -81,7 +81,7 @@ class QLearningAgent:
 class ApproxQLearningAgent(QLearningAgent):
   def __init__(self, alpha=0.02, gamma=0.95, epsilon=0.1):
     super().__init__(alpha, gamma, epsilon)
-    self.weights = [0.0, 0.0, 0.0]
+    self.weights = [0.0, 0.0, 0.0, 0.0, 0.0]
 
   def __str__(self):
     return "Approximate Q-Learning"
